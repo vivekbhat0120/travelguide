@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { QrCode } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
+import { LOCALE_META, interpolate } from "@/lib/i18n";
 import { loadScanResult } from "@/services/session";
 import type { ScanResult } from "@/types/scan";
 
 export function ScanSummary() {
+  const { t, locale } = usePreferences();
   const [scan, setScan] = useState<ScanResult | null>(null);
 
   useEffect(() => {
@@ -13,26 +16,32 @@ export function ScanSummary() {
   }, []);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-        Your scan
+    <div className="surface-card p-5">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--subtle)]">
+        {t.continue.scanTitle}
       </p>
       {scan ? (
         <div className="mt-3 flex items-start gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-            <QrCode className="h-4.5 w-4.5" aria-hidden="true" />
+          <span
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{ background: "var(--accent-soft)", color: "var(--accent-strong)" }}
+          >
+            <QrCode className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-900">{scan.code}</p>
-            <p className="text-xs text-slate-500">
-              Scanned via {scan.source} · {new Date(scan.scannedAt).toLocaleString()}
+            <p className="truncate text-sm font-semibold">{scan.code}</p>
+            <p className="text-xs text-[var(--muted)]">
+              {interpolate(t.continue.scannedVia, {
+                source: t.common.sources[scan.source],
+                date: new Date(scan.scannedAt).toLocaleString(
+                  LOCALE_META[locale].htmlLang,
+                ),
+              })}
             </p>
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-slate-500">
-          No QR scan detected in this browser session.
-        </p>
+        <p className="mt-3 text-sm text-[var(--muted)]">{t.continue.noScan}</p>
       )}
     </div>
   );

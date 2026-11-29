@@ -3,12 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Check, QrCode, ScanLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MapPinned, QrCode, ScanLine } from "lucide-react";
+import { FlowSteps } from "@/components/FlowSteps";
 import { OptionIcon } from "@/components/OptionIcon";
+import { usePreferences } from "@/components/PreferencesProvider";
 import {
   TRAVEL_OPTIONS,
   type TravelOptionId,
 } from "@/features/options/config";
+import { interpolate } from "@/lib/i18n";
+import {
+  loadLocationRecord,
+  requestPreciseLocation,
+  type LocationRecord,
+} from "@/services/location";
 import { createScanResult, DEMO_QR_PAYLOAD } from "@/services/qr";
 import { loadScanResult, saveScanResult } from "@/services/session";
 import type { ScanResult, ScanSource } from "@/types/scan";
@@ -22,6 +30,7 @@ function isScanSource(value: string | null): value is ScanSource {
 export function OptionsExperience() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = usePreferences();
 
   const codeParam = searchParams.get("code");
   const sourceParam = searchParams.get("source");
@@ -29,6 +38,8 @@ export function OptionsExperience() {
 
   const [scan, setScan] = useState<ScanResult | null>(null);
   const [selected, setSelected] = useState<TravelOptionId | null>(null);
+  const [locationRecord, setLocationRecord] = useState<LocationRecord | null>(null);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     let result: ScanResult | null = null;
@@ -47,116 +58,177 @@ export function OptionsExperience() {
     setScan(result);
   }, [codeParam, sourceParam, isDemo]);
 
-  const selectedOption = TRAVEL_OPTIONS.find((option) => option.id === selected);
+  useEffect(() => {
+    setLocationRecord(loadLocationRecord());
+  }, []);
+
+  const selectedOption = selected ? t.options.options[selected] : null;
+
+  const locationChip = (() => {
+    if (locating) return t.location.requesting;
+    if (!locationRecord) return null;
+    if (locationRecord.status === "ready") {
+      return interpolate(t.location.ready, {
+        accuracy: locationRecord.location
+          ? String(Math.round(locationRecord.location.accuracy))
+          : "—",
+      });
+    }
+    if (locationRecord.status === "denied") return t.location.denied;
+    if (locationRecord.status === "unavailable") return t.location.unavailable;
+    return t.location.error;
+  })();
+
+  function handleOptionClick(optionId: TravelOptionId) {
+    setSelected(optionId);
+    if (optionId !== "planner") return;
+
+    // Request GPS the moment "Plan my trip" is clicked.
+    setLocating(true);
+    void requestPreciseLocation().then((record) => {
+      setLocationRecord(record);
+      setLocating(false);
+    });
+  }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
-      <Link
-        href="/scan"
-        className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-      >
-        <ScanLine className="h-4 w-4" aria-hidden="true" />
-        Scan another code
+    <div className="page-container py-10 sm:py-14">
+      <Link href="/scan" className="btn btn-ghost mb-7 -ml-3 px-3">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {t.common.scanAnother}
       </Link>
 
+      <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="eyebrow-pill">
+            <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.options.step}
+          </p>
+          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+            {t.options.title}
+          </h1>
+          <p className="section-copy mt-3">{t.options.description}</p>
+        </div>
+        <FlowSteps
+          current={2}
+          labels={[t.home.steps[0].title, t.home.steps[1].title, t.home.steps[2].title]}
+        />
+      </div>
+
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <p className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-700">
-          <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-          Step 2 of 3
-        </p>
         <div
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${
-            scan ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
-          }`}
+          className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium"
+          style={{
+            background: scan ? "var(--success-soft)" : "var(--surface-soft)",
+            borderColor: scan ? "var(--accent-border)" : "var(--border)",
+            color: scan ? "var(--success)" : "var(--muted)",
+          }}
         >
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              scan ? "animate-soft-pulse bg-emerald-500" : "bg-slate-400"
-            }`}
+            className={`h-1.5 w-1.5 rounded-full ${scan ? "animate-soft-pulse bg-[var(--accent)]" : "bg-[var(--subtle)]"}`}
           />
           {scan ? (
             <>
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-              Code {scan.code} ready · via {scan.source}
+              {interpolate(t.options.scanSummary, {
+                code: scan.code,
+                source: t.common.sources[scan.source],
+              })}
             </>
           ) : (
-            "Preview mode — no QR scan detected"
+            t.options.noScan
           )}
         </div>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-        What would you like to do?
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-        Choose one option to continue. You can always come back and pick a different one.
-      </p>
+      {locationChip && (
+        <div
+          role="status"
+          className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium"
+          style={{
+            background:
+              locating || locationRecord?.status !== "ready"
+                ? "var(--warning-soft)"
+                : "var(--success-soft)",
+            borderColor: "var(--accent-border)",
+            color:
+              locating || locationRecord?.status !== "ready"
+                ? "var(--warning)"
+                : "var(--success)",
+          }}
+        >
+          <MapPinned className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{locationChip}</span>
+        </div>
+      )}
 
       <div
         role="radiogroup"
-        aria-label="Travel options"
-        className="mt-8 grid gap-4 sm:grid-cols-2"
+        aria-label={t.options.title}
+        className="grid gap-4 sm:grid-cols-2"
       >
         {TRAVEL_OPTIONS.map((option) => {
           const isSelected = selected === option.id;
+          const copy = t.options.options[option.id];
           return (
             <button
               key={option.id}
               type="button"
               role="radio"
               aria-checked={isSelected}
-              onClick={() => setSelected(option.id)}
-              className={`group relative flex items-start gap-4 rounded-2xl border p-5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 sm:p-6 ${
-                isSelected
-                  ? "border-teal-500 bg-teal-50/60 ring-2 ring-teal-100"
-                  : `border-slate-200 bg-white ${option.tileClass}`
+              onClick={() => handleOptionClick(option.id)}
+              className={`surface-card card-lift group flex items-start gap-4 p-5 text-left sm:p-6 ${
+                isSelected ? "ring-2 ring-[var(--accent)]" : ""
               }`}
+              style={
+                isSelected
+                  ? { background: "var(--accent-soft)", borderColor: "var(--accent-border)" }
+                  : undefined
+              }
             >
-              <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${option.iconClass}`}
-              >
+              <span className={`icon-tile ${option.tone}`}>
                 <OptionIcon name={option.icon} className="h-6 w-6" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-semibold text-slate-900">
-                  {option.title}
-                </span>
-                <span className="mt-1 block text-sm leading-6 text-slate-600">
-                  {option.description}
+                <span className="block text-base font-semibold">{copy.title}</span>
+                <span className="mt-1.5 block text-sm leading-6 text-[var(--muted)]">
+                  {copy.description}
                 </span>
               </span>
               <span
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  isSelected
-                    ? "border-teal-600 bg-teal-600 text-white"
-                    : "border-slate-300 bg-white"
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
+                  isSelected ? "border-[var(--accent)] bg-[var(--accent)]" : ""
                 }`}
+                style={!isSelected ? { borderColor: "var(--border-strong)" } : undefined}
               >
-                {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                {isSelected && (
+                  <Check className="h-3.5 w-3.5 text-[var(--btn-text)]" aria-hidden="true" />
+                )}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-600">
-          {selectedOption ? (
-            <>
-              Selected:{" "}
-              <span className="font-semibold text-slate-900">{selectedOption.title}</span>
-            </>
-          ) : (
-            "Pick an option above to enable Continue."
-          )}
+      <div
+        className="sticky bottom-4 z-30 mt-8 flex flex-col gap-4 rounded-2xl border p-4 shadow-[var(--shadow)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-5"
+        style={{
+          background: "var(--surface-tint)",
+          borderColor: "var(--border)",
+        }}
+      >
+        <p className="text-sm text-[var(--muted)]">
+          {selectedOption
+            ? interpolate(t.options.selectedHint, { option: selectedOption.title })
+            : t.options.selectHint}
         </p>
         <button
           type="button"
           disabled={!selected}
           onClick={() => selected && router.push(`/continue/${selected}`)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+          className="btn btn-primary px-7 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
         >
-          Continue
+          {t.common.continue}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

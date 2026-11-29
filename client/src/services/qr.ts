@@ -45,6 +45,27 @@ export function normalizeQrPayload(payload: string): string {
   return raw;
 }
 
+/** Normalize a pasted Travel Guide link before it enters the scan flow. */
+export function normalizeQrLink(value: string): string | null {
+  const raw = value.trim();
+  if (!raw) return null;
+
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    if (!url.hostname.includes(".") && url.hostname !== "localhost") {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function createScanResult(
   payload: string,
   source: ScanSource,

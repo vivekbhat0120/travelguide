@@ -13,12 +13,17 @@ export type ScannerStatus =
 interface QrScannerProps {
   onDetected: (payload: string) => void;
   onStatusChange?: (status: ScannerStatus) => void;
+  statusLabels: Record<ScannerStatus, string>;
 }
 
 const MAX_SCAN_WIDTH = 640;
 const SCAN_INTERVAL_MS = 120;
 
-export function QrScanner({ onDetected, onStatusChange }: QrScannerProps) {
+export function QrScanner({
+  onDetected,
+  onStatusChange,
+  statusLabels,
+}: QrScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -141,16 +146,8 @@ export function QrScanner({ onDetected, onStatusChange }: QrScannerProps) {
     };
   }, [updateStatus]);
 
-  const statusMessage: Record<ScannerStatus, string> = {
-    requesting: "Starting your camera…",
-    scanning: "Point your camera at the QR code",
-    denied: "Camera access is blocked. Use the options below.",
-    unsupported: "Camera scanning is not available here. Use the options below.",
-    error: "The camera could not start. Use the options below.",
-  };
-
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-slate-900 shadow-xl shadow-slate-900/15 sm:aspect-square">
+    <div className="scanner-frame relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] sm:aspect-square">
       <video
         ref={videoRef}
         muted
@@ -161,30 +158,31 @@ export function QrScanner({ onDetected, onStatusChange }: QrScannerProps) {
       />
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/45 via-transparent to-slate-950/70" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#071018]/70 via-transparent to-[#071018]/85" />
 
-      <div className="pointer-events-none absolute inset-x-[16%] top-0 flex h-full items-center justify-center">
+      <div className="pointer-events-none absolute inset-x-[15%] top-0 flex h-full items-center justify-center">
         <div className="relative aspect-square w-full max-w-[300px]">
-          <span className="absolute -left-1 -top-1 h-10 w-10 rounded-tl-2xl border-l-4 border-t-4 border-teal-300" />
-          <span className="absolute -right-1 -top-1 h-10 w-10 rounded-tr-2xl border-r-4 border-t-4 border-teal-300" />
-          <span className="absolute -bottom-1 -left-1 h-10 w-10 rounded-bl-2xl border-b-4 border-l-4 border-teal-300" />
-          <span className="absolute -bottom-1 -right-1 h-10 w-10 rounded-br-2xl border-b-4 border-r-4 border-teal-300" />
+          <span className="absolute -left-1 -top-1 h-12 w-12 rounded-tl-3xl border-l-4 border-t-4 border-[var(--accent)]" />
+          <span className="absolute -right-1 -top-1 h-12 w-12 rounded-tr-3xl border-r-4 border-t-4 border-[var(--accent)]" />
+          <span className="absolute -bottom-1 -left-1 h-12 w-12 rounded-bl-3xl border-b-4 border-l-4 border-[var(--accent)]" />
+          <span className="absolute -bottom-1 -right-1 h-12 w-12 rounded-br-3xl border-b-4 border-r-4 border-[var(--accent)]" />
 
           {status === "scanning" && (
-            <span className="animate-scanline absolute inset-x-4 h-0.5 rounded-full bg-teal-300 shadow-[0_0_16px_3px_rgba(94,234,212,0.6)]" />
+            <span className="animate-scanline absolute inset-x-4 h-0.5 rounded-full bg-[var(--accent)] shadow-[0_0_18px_4px_var(--glow-a)]" />
           )}
         </div>
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-5 pb-6">
         <p
-          className={`rounded-full px-4 py-2 text-center text-sm font-medium backdrop-blur ${
+          aria-live="polite"
+          className={`rounded-full px-4 py-2 text-center text-sm font-medium backdrop-blur-md ${
             status === "scanning"
-              ? "bg-slate-950/55 text-white"
-              : "bg-white/90 text-slate-700"
+              ? "border border-white/10 bg-black/45 text-white"
+              : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
-          {statusMessage[status]}
+          {statusLabels[status]}
         </p>
       </div>
     </div>
