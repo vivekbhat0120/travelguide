@@ -1214,15 +1214,21 @@
   }
 
   &__socials {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: $space-2;
     margin-top: $space-6;
+
+    @include from($breakpoint-md) {
+      display: flex;
+      flex-wrap: wrap;
+    }
   }
 
   &__link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: $space-2;
     min-height: 40px;
     padding: 0 $space-3;

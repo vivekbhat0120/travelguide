@@ -3,13 +3,20 @@ import Button from "./Button";
 import Dropdown from "./Dropdown";
 import { LOCALES, LOCALE_LABELS } from "../i18n/dictionaries";
 import { THEMES } from "../lib/themes";
-import { Link, useRoute } from "../hooks/useRoute";
+import { goBack, Link, useRoute } from "../hooks/useRoute";
 import { useAppSettings } from "../providers/AppSettingsProvider";
 
 const NAV_LINKS = [
   { labelKey: "nav.home", to: "/" },
   { labelKey: "nav.preferences", to: "/preferences" },
 ];
+
+const BACK_FALLBACKS = {
+  "/scan": "/",
+  "/options": "/scan",
+  "/preferences": "/options",
+  "/planner": "/options",
+};
 
 const LANGUAGE_OPTIONS = LOCALES.map((code) => ({
   value: code,
@@ -23,6 +30,8 @@ export default function AppHeader() {
   const { locale, setLocale, theme, setTheme, t } = useAppSettings();
 
   const activeTheme = THEMES.find((item) => item.id === theme) ?? THEMES[0];
+  const showBack = pathname in BACK_FALLBACKS || pathname.startsWith("/r/");
+  const backFallback = BACK_FALLBACKS[pathname] ?? "/options";
 
   const themeOptions = THEMES.map((item) => ({
     value: item.id,
@@ -35,6 +44,19 @@ export default function AppHeader() {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
+        {showBack && (
+          <Button
+            className="site-header__back"
+            variant="ghost"
+            size="small"
+            icon="arrowLeft"
+            aria-label={t("nav.back")}
+            onClick={() => goBack(backFallback)}
+          >
+            <span className="site-header__back-label">{t("nav.back")}</span>
+          </Button>
+        )}
+
         <BrandMark />
 
         <nav className="site-header__nav" aria-label={t("nav.main")}>

@@ -25,7 +25,7 @@ export default function AppFooter() {
         </nav>
 
         <a
-          className="site-footer__link"
+          className="site-footer__link site-footer__powered"
           href="https://treccompany.com"
           target="_blank"
           rel="noreferrer"

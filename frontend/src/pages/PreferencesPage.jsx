@@ -11,7 +11,7 @@ import {
   normalizePreferences,
 } from "../data/preferences";
 import { useAppSettings } from "../providers/AppSettingsProvider";
-import { navigate } from "../hooks/useRoute";
+import { goBack } from "../hooks/useRoute";
 import { readStoredValue, writeStoredValue } from "../lib/storage";
 
 function OptionCard({ icon, title, detail, selected, onClick }) {
@@ -87,11 +87,7 @@ export default function PreferencesPage() {
       setSaved(true);
       setPendingAction(null);
 
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        navigate("/");
-      }
+      goBack("/");
       return;
     } else if (pendingAction === "reset") {
       const defaults = {

@@ -27,6 +27,14 @@ export function navigate(to, { replace = false } = {}) {
   window.scrollTo(0, 0);
 }
 
+export function goBack(fallback = "/") {
+  if (window.history.state !== null) {
+    window.history.back();
+  } else {
+    navigate(fallback);
+  }
+}
+
 export function Link({ to, children, onClick, ...props }) {
   const handleClick = (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {

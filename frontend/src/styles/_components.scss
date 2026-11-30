@@ -184,6 +184,18 @@
     gap: $space-2;
   }
 
+  &__back {
+    flex: none;
+  }
+
+  &__back-label {
+    display: none;
+
+    @include from($breakpoint-sm) {
+      display: inline;
+    }
+  }
+
   &__scan-label {
     display: none;
 
@@ -375,12 +387,13 @@
   margin-top: auto;
 
   &__inner {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
     gap: $space-3;
 
     @include from($breakpoint-md) {
-      flex-direction: row;
+      display: flex;
       align-items: center;
       justify-content: space-between;
     }
@@ -404,6 +417,30 @@
     display: flex;
     flex-wrap: wrap;
     gap: $space-2 $space-5;
+    order: 1;
+  }
+
+  &__powered {
+    order: 2;
+    justify-self: end;
+  }
+
+  &__text {
+    order: 3;
+    grid-column: 1 / -1;
+    text-align: center;
+
+    @include from($breakpoint-md) {
+      text-align: left;
+    }
+  }
+
+  @include from($breakpoint-md) {
+    &__text,
+    &__nav,
+    &__powered {
+      order: 0;
+    }
   }
 }
 
