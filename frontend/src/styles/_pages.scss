@@ -1,0 +1,1339 @@
+@use "tokens" as *;
+@use "mixins" as *;
+
+// -----------------------------------------------------------------------------
+// Home
+// -----------------------------------------------------------------------------
+
+.hero-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-12;
+  align-items: center;
+  padding-block: $space-12 $space-16;
+
+  @include from($breakpoint-lg) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    gap: $space-16;
+    padding-block: $space-20;
+  }
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-5;
+    padding: $space-1 $space-3;
+    border: 1px solid $color-accent-border;
+    border-radius: $radius-pill;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+    font-size: $text-sm;
+    font-weight: 650;
+  }
+
+  &__title {
+    font-size: $text-4xl;
+    max-width: 15ch;
+  }
+
+  &__intro {
+    max-width: 52ch;
+    margin-top: $space-6;
+    color: $color-ink-soft;
+    font-size: $text-lg;
+
+    @include from($breakpoint-md) {
+      font-size: $text-xl;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    margin-top: $space-8;
+  }
+
+  &__note {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    margin-top: $space-6;
+    color: $color-ink-faint;
+    font-size: $text-sm;
+  }
+}
+
+.travel-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  &__sun {
+    fill: $color-accent;
+    opacity: 0.16;
+  }
+
+  &__sun-core {
+    fill: $color-accent;
+    opacity: 0.6;
+  }
+
+  &__hill--far {
+    fill: $color-accent-border;
+    opacity: 0.5;
+  }
+
+  &__hill--near {
+    fill: $color-accent-soft-strong;
+    opacity: 0.9;
+  }
+
+  &__waterfall {
+    fill: none;
+    stroke: $color-accent;
+    stroke-width: 7;
+    stroke-linecap: round;
+    opacity: 0.4;
+  }
+
+  &__pool {
+    fill: $color-accent;
+    opacity: 0.22;
+  }
+
+  &__trail {
+    fill: none;
+    stroke: $color-accent;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 1 9;
+    opacity: 0.75;
+  }
+
+  &__trees {
+    fill: $color-accent;
+    opacity: 0.38;
+  }
+}
+
+.hero-visual {
+  position: relative;
+  isolation: isolate;
+  padding: $space-4;
+
+  &__glow {
+    position: absolute;
+    z-index: -1;
+    inset: 10% 2% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, $focus-ring 0, transparent 68%);
+    filter: blur(12px);
+    opacity: 0.8;
+  }
+
+  &__card {
+    @include elevated-card(0);
+    position: relative;
+    overflow: hidden;
+    max-width: 440px;
+    margin-inline: auto;
+    border-radius: $radius-lg;
+  }
+
+  &__scene {
+    position: relative;
+    height: 168px;
+    overflow: hidden;
+    background: linear-gradient(160deg, $color-accent-soft 0%, $color-panel-end 100%);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 42%, rgba(0, 0, 0, 0.16));
+      pointer-events: none;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    z-index: 1;
+    top: $space-4;
+    left: $space-4;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-2 $space-3;
+    border: 1px solid $color-accent-border;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    box-shadow: $shadow-subtle;
+    color: $color-accent-strong;
+    font-size: $text-xs;
+    font-weight: 700;
+  }
+
+  &__scene-location {
+    position: absolute;
+    z-index: 1;
+    right: $space-4;
+    bottom: $space-3;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    padding: $space-1 $space-2;
+    border-radius: $radius-pill;
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: $text-xs;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+  }
+
+  &__body {
+    padding: $space-5;
+  }
+
+  &__eyebrow {
+    color: $color-accent;
+    font-size: $text-xs;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__resort {
+    margin-top: $space-1;
+    font-size: $text-xl;
+  }
+
+  &__places {
+    display: grid;
+    gap: $space-2;
+    margin: $space-5 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__place {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-2 $space-3;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface-muted;
+    transition: border-color $duration-fast $ease-standard,
+      transform $duration-fast $ease-standard;
+
+    &:hover {
+      border-color: $color-accent-border;
+      transform: translateX(2px);
+    }
+  }
+
+  &__place-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+  }
+
+  &__place-copy {
+    display: grid;
+    min-width: 0;
+  }
+
+  &__place-name {
+    overflow: hidden;
+    color: $color-ink;
+    font-size: $text-sm;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__place-area {
+    color: $color-ink-faint;
+    font-size: $text-xs;
+  }
+
+  &__place-time {
+    margin-left: auto;
+    padding: $space-1 $space-2;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    color: $color-ink-soft;
+    font-size: $text-xs;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__float {
+    position: absolute;
+    right: 0;
+    bottom: -$space-2;
+    display: none;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-3 $space-4;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    box-shadow: $shadow-float;
+    color: $color-ink;
+    font-size: $text-sm;
+    font-weight: 600;
+
+    @include from($breakpoint-lg) {
+      display: flex;
+    }
+  }
+
+  &__float-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+  }
+}
+
+.value-strip {
+  display: grid;
+  gap: $space-5;
+  padding-block: $space-8;
+  border-block: 1px solid $color-border;
+
+  @include from($breakpoint-sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-6;
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+  }
+
+  &__icon {
+    color: $color-accent;
+    flex: none;
+    margin-top: 2px;
+  }
+
+  &__title {
+    font-size: $text-base;
+    font-weight: 650;
+  }
+
+  &__description {
+    margin-top: 2px;
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+}
+
+.steps-grid {
+  display: grid;
+  gap: $space-5;
+
+  @include from($breakpoint-md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-6;
+  }
+}
+
+.step-card {
+  @include card($space-6);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  height: 100%;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+  }
+
+  &__number {
+    color: $color-ink-faint;
+    font-size: $text-sm;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  &__title {
+    font-size: $text-lg;
+  }
+
+  &__description {
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+}
+
+.cta-band {
+  padding-block: $space-16;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: $space-6;
+    padding: $space-8;
+    border-radius: $radius-lg;
+    background: $color-surface-deep;
+    color: #fff;
+
+    @include from($breakpoint-md) {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: $space-10;
+    }
+  }
+
+  &__title {
+    font-size: $text-2xl;
+  }
+
+  &__description {
+    margin-top: $space-2;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: $text-base;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Scan
+// -----------------------------------------------------------------------------
+
+.scan-page {
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-10;
+    align-items: start;
+
+    @include from($breakpoint-lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 0.75fr);
+      gap: $space-12;
+    }
+  }
+
+  &__frame-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $space-5;
+  }
+
+  &__hint {
+    max-width: 420px;
+    color: $color-ink-faint;
+    font-size: $text-sm;
+    text-align: center;
+  }
+
+  &__aside {
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+  }
+}
+
+.manual-entry {
+  @include card($space-5);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__title {
+    font-size: $text-lg;
+  }
+
+  &__description {
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Options
+// -----------------------------------------------------------------------------
+
+.options-page {
+  &__list {
+    display: grid;
+    gap: $space-4;
+
+    @include from($breakpoint-md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: $space-5;
+    }
+  }
+
+  &__option .option-card {
+    height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+
+    @include from($breakpoint-md) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__scan-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-5;
+    padding: $space-2 $space-3;
+    border: 1px solid $color-accent-border;
+    border-radius: $radius-pill;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+    font-size: $text-sm;
+    font-weight: 600;
+  }
+
+  &__footnote {
+    margin-top: $space-6;
+    color: $color-ink-faint;
+    font-size: $text-sm;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Resort guide
+// -----------------------------------------------------------------------------
+
+.resort-hero {
+  display: grid;
+  gap: $space-8;
+  align-items: center;
+  padding-bottom: $space-10;
+
+  @include from($breakpoint-lg) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: $space-12;
+  }
+
+  &__eyebrow {
+    color: $color-accent;
+    font-size: $text-sm;
+    font-weight: 650;
+  }
+
+  &__title {
+    margin-top: $space-3;
+    font-size: $text-3xl;
+  }
+
+  &__description {
+    margin-top: $space-4;
+    max-width: 56ch;
+    color: $color-ink-soft;
+    font-size: $text-lg;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin-top: $space-6;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    margin-top: $space-8;
+  }
+
+  &__panel {
+    @include elevated-card($space-6);
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    border-radius: $radius-lg;
+    background: linear-gradient(145deg, $color-panel-start, $color-panel-end);
+  }
+
+  &__panel-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 14px;
+    background: $color-accent;
+    color: $color-on-accent;
+  }
+
+  &__panel-title {
+    font-size: $text-lg;
+  }
+
+  &__panel-text {
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+}
+
+.resort-guide {
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-bottom: $space-6;
+  }
+
+  &__title {
+    font-size: $text-2xl;
+  }
+
+  &__count {
+    color: $color-ink-faint;
+    font-size: $text-sm;
+  }
+}
+
+.contact-panel {
+  @include card($space-5);
+  margin-top: $space-8;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+
+  @include from($breakpoint-md) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    font-size: $text-lg;
+  }
+
+  &__text {
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Preferences
+// -----------------------------------------------------------------------------
+
+.preference-group {
+  @include card($space-5);
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-4;
+  }
+
+  &__number {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+    font-size: $text-sm;
+    font-weight: 750;
+  }
+
+  &__title {
+    font-size: $text-lg;
+  }
+
+  &__hint {
+    margin-top: 2px;
+    color: $color-ink-soft;
+    font-size: $text-sm;
+    line-height: 1.5;
+  }
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-3;
+
+  @include from($breakpoint-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &--wide {
+    @include from($breakpoint-lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
+
+.option-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  min-height: 78px;
+  padding: $space-3 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-surface-muted;
+  color: $color-ink;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color $duration-fast $ease-standard,
+    background $duration-fast $ease-standard,
+    box-shadow $duration-fast $ease-standard, transform $duration-fast $ease-standard;
+
+  &:hover {
+    border-color: $color-accent-border;
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &--selected {
+    border-color: $color-accent;
+    background: $color-accent-soft;
+    box-shadow: inset 0 0 0 1px $color-accent-border;
+
+    .option-card__icon {
+      background: $color-accent;
+      color: $color-on-accent;
+    }
+
+    .option-card__title {
+      color: $color-accent-strong;
+    }
+
+    .option-card__check {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  &__icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border-radius: 10px;
+    background: $color-surface;
+    color: $color-accent;
+    transition: background $duration-fast $ease-standard,
+      color $duration-fast $ease-standard;
+  }
+
+  &__copy {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+    padding-right: $space-4;
+  }
+
+  &__title {
+    font-size: $text-sm;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  &__detail {
+    color: $color-ink-faint;
+    font-size: $text-xs;
+    line-height: 1.4;
+  }
+
+  &__check {
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: $color-accent;
+    color: $color-on-accent;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity $duration-fast $ease-standard,
+      transform $duration-fast $ease-standard;
+  }
+}
+
+.preferences-page {
+  &__notice {
+    margin-bottom: $space-6;
+  }
+
+  &__saved {
+    margin-top: -$space-4;
+    margin-bottom: $space-6;
+  }
+
+  &__layout {
+    display: grid;
+    gap: $space-6;
+    align-items: start;
+
+    @include from($breakpoint-lg) {
+      grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.85fr);
+      gap: $space-8;
+    }
+  }
+
+  &__main {
+    display: grid;
+    gap: $space-5;
+  }
+
+  &__bar {
+    @include elevated-card($space-5);
+    position: sticky;
+    bottom: $space-3;
+    z-index: 20;
+    display: grid;
+    gap: $space-5;
+    margin-top: $space-6;
+
+    @include from($breakpoint-lg) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: $space-8;
+    }
+  }
+}
+
+.preferences-bar {
+  &__tips {
+    padding: $space-4;
+    border-radius: $radius-sm;
+    background: $color-surface-muted;
+
+    &-heading {
+      display: none;
+    }
+
+    &-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-2;
+      padding: 0;
+      border: 0;
+      background: none;
+      text-align: left;
+
+      svg {
+        flex: none;
+        transition: transform $duration-fast $ease-standard;
+      }
+    }
+
+    &-list {
+      display: none;
+      margin: $space-2 0 0;
+      padding-left: $space-5;
+      color: $color-ink-soft;
+      font-size: $text-xs;
+      line-height: 1.6;
+    }
+
+    &--open &-list {
+      display: block;
+    }
+
+    &--open &-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    @include from($breakpoint-lg) {
+      &-heading {
+        display: block;
+      }
+
+      &-toggle {
+        display: none;
+      }
+
+      &-list {
+        display: block;
+      }
+    }
+  }
+
+  &__tips-title {
+    color: $color-ink;
+    font-size: $text-sm;
+    font-weight: 700;
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4;
+
+    @include from($breakpoint-lg) {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+
+  &__privacy {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    color: $color-ink-faint;
+    font-size: $text-xs;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    width: 100%;
+    gap: $space-3;
+  }
+}
+
+.preferences-summary {
+  @include from($breakpoint-lg) {
+    position: sticky;
+    top: 88px;
+  }
+
+  &__card {
+    @include elevated-card($space-5);
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+    color: $color-accent;
+  }
+
+  &__title {
+    color: $color-ink;
+    font-size: $text-lg;
+  }
+
+  &__subtitle {
+    margin-top: 2px;
+    color: $color-ink-faint;
+    font-size: $text-xs;
+  }
+
+  &__list {
+    display: grid;
+    gap: $space-3;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__row {
+    display: grid;
+    gap: $space-1;
+    padding-bottom: $space-3;
+    border-bottom: 1px solid $color-border;
+
+    &:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    dt {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      color: $color-ink-faint;
+      font-size: $text-xs;
+      font-weight: 650;
+    }
+
+    dd {
+      margin: 0;
+      color: $color-ink;
+      font-size: $text-sm;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Planner
+// -----------------------------------------------------------------------------
+
+.planner-form {
+  @include card($space-5);
+
+  @include from($breakpoint-md) {
+    padding: $space-8;
+  }
+
+  &__section + &__section {
+    margin-top: $space-8;
+    padding-top: $space-8;
+    border-top: 1px solid $color-border;
+  }
+
+  &__title {
+    font-size: $text-lg;
+    margin-bottom: $space-2;
+  }
+
+  &__hint {
+    color: $color-ink-soft;
+    font-size: $text-sm;
+    margin-bottom: $space-4;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__location-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    align-items: flex-end;
+  }
+
+  &__location-field {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    margin-top: $space-8;
+  }
+
+  &__status {
+    color: $color-ink-faint;
+    font-size: $text-sm;
+  }
+}
+
+.planner-side {
+  @include card($space-5);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding: $space-4;
+    border-radius: $radius-sm;
+    background: $color-surface-muted;
+  }
+
+  &__preview-row {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    color: $color-ink-soft;
+    font-size: $text-sm;
+  }
+
+  &__preview-icon {
+    color: $color-accent;
+    flex: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Results
+// -----------------------------------------------------------------------------
+
+.results-page {
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    margin-bottom: $space-8;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-3;
+    margin-bottom: $space-10;
+  }
+
+  &__layout {
+    display: grid;
+    gap: $space-10;
+    align-items: start;
+
+    @include from($breakpoint-lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+      gap: $space-12;
+    }
+  }
+
+  &__aside {
+    @include card($space-5);
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Contact band (above the footer)
+// -----------------------------------------------------------------------------
+
+.contact-band {
+  padding-block: $space-12 $space-16;
+
+  @include from($breakpoint-md) {
+    padding-block: $space-16;
+  }
+
+  &__panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: $space-10;
+    padding: $space-8;
+    border: 1px solid $color-accent-border;
+    border-radius: $radius-lg;
+    background:
+      radial-gradient(circle at 88% 8%, $focus-ring 0, transparent 42%),
+      linear-gradient(135deg, $color-panel-start 0%, $color-panel-end 100%);
+    box-shadow: $shadow-card;
+
+    @include from($breakpoint-md) {
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      align-items: center;
+      gap: $space-12;
+      padding: $space-12;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -140px;
+      z-index: -1;
+      width: 300px;
+      height: 300px;
+      border: 1px solid $color-accent-border;
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+  }
+
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    margin-bottom: $space-3;
+    color: $color-accent;
+    font-size: $text-sm;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  &__title {
+    font-size: $text-2xl;
+
+    @include from($breakpoint-md) {
+      font-size: $text-3xl;
+    }
+  }
+
+  &__subtitle {
+    max-width: 46ch;
+    margin-top: $space-3;
+    color: $color-ink-soft;
+    font-size: $text-base;
+  }
+
+  &__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin-top: $space-6;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 40px;
+    padding: 0 $space-3;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-pill;
+    background: $color-surface;
+    color: $color-ink-soft;
+    font-size: $text-sm;
+    font-weight: 600;
+    transition: border-color $duration-fast $ease-standard,
+      color $duration-fast $ease-standard, transform $duration-fast $ease-standard,
+      box-shadow $duration-fast $ease-standard;
+
+    &:hover {
+      border-color: $color-accent-border;
+      color: $color-accent-strong;
+      box-shadow: $shadow-subtle;
+      transform: translateY(-2px);
+    }
+  }
+
+  &__contact {
+    display: grid;
+    gap: $space-3;
+  }
+
+  &__contact-card {
+    display: flex;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-4;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: $color-surface;
+    box-shadow: $shadow-subtle;
+    transition: border-color $duration-fast $ease-standard,
+      box-shadow $duration-fast $ease-standard, transform $duration-fast $ease-standard;
+
+    &:hover {
+      border-color: $color-accent-border;
+      box-shadow: $shadow-card;
+      transform: translateY(-2px);
+    }
+  }
+
+  &__contact-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border-radius: $radius-sm;
+    background: $color-accent-soft;
+    color: $color-accent-strong;
+  }
+
+  &__contact-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__contact-label {
+    color: $color-ink-faint;
+    font-size: $text-xs;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__contact-value {
+    color: $color-ink;
+    font-size: $text-sm;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  &__contact-arrow {
+    margin-left: auto;
+    color: $color-accent;
+    flex: none;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Not found
+// -----------------------------------------------------------------------------
+
+.not-found-page {
+  display: flex;
+  min-height: 52vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  text-align: center;
+
+  &__code {
+    color: $color-accent;
+    font-size: $text-2xl;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  &__title {
+    font-size: $text-3xl;
+  }
+
+  &__description {
+    max-width: 44ch;
+    color: $color-ink-soft;
+    font-size: $text-lg;
+  }
+}

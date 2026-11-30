@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f8f5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply saved language and theme before React paints to avoid a flash.
+      (function () {
+        try {
+          var theme = JSON.parse(localStorage.getItem("travel-guide:theme") || "null");
+          var locale = JSON.parse(localStorage.getItem("travel-guide:locale") || "null");
+          var metaColors = {
+            light: "#f7f8f5",
+            dark: "#0a1215",
+            sepia: "#f6f1e8",
+            ocean: "#f2f7fb",
+            lavender: "#f7f5fb"
+          };
+          if (Object.prototype.hasOwnProperty.call(metaColors, theme)) {
+            document.documentElement.dataset.theme = theme;
+          } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            theme = "dark";
+            document.documentElement.dataset.theme = theme;
+          } else {
+            theme = "light";
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", metaColors[theme]);
+          if (["en", "kn", "hi"].includes(locale)) document.documentElement.lang = locale;
+        } catch (error) {
+          // Storage may be blocked; React will fall back to safe defaults.
+        }
+      })();
+    </script>
+    <meta
+      name="description"
+      content="Scan a resort QR code, discover what is around you, and build a simple day plan."
+    />
+    <title>Travel Guide by TREC</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
