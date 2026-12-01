@@ -2,11 +2,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import Button from "../components/Button";
 import Icon from "../components/Icon";
 import {
-  BUDGET_OPTIONS,
   DEFAULT_PREFERENCES,
   GROUP_SIZES,
   PACE_OPTIONS,
-  TIME_OPTIONS,
   TRAVEL_STYLES,
   normalizePreferences,
 } from "../data/preferences";
@@ -126,19 +124,8 @@ export default function PreferencesPage() {
       onSelect: (id) => updatePreference("group", id),
     },
     {
-      id: "budget",
-      number: "03",
-      title: t("prefs.budget.title"),
-      hint: t("prefs.budget.hint"),
-      options: BUDGET_OPTIONS,
-      isSelected: (id) => preferences.budget === id,
-      label: (option) => t(`budget.${option.id}`),
-      detail: (option) => t(`budget.detail.${option.id}`),
-      onSelect: (id) => updatePreference("budget", id),
-    },
-    {
       id: "pace",
-      number: "04",
+      number: "03",
       title: t("prefs.pace.title"),
       hint: t("prefs.pace.hint"),
       options: PACE_OPTIONS,
@@ -146,17 +133,6 @@ export default function PreferencesPage() {
       label: (option) => t(`pace.label.${option.id}`),
       detail: (option) => t(`pace.detail.${option.id}`),
       onSelect: (id) => updatePreference("pace", id),
-    },
-    {
-      id: "time",
-      number: "05",
-      title: t("prefs.time.title"),
-      hint: t("prefs.time.hint"),
-      options: TIME_OPTIONS,
-      isSelected: (id) => preferences.timeOfDay === id,
-      label: (option) => t(`time.label.${option.id}`),
-      detail: (option) => t(`time.detail.${option.id}`),
-      onSelect: (id) => updatePreference("timeOfDay", id),
     },
   ];
 
@@ -167,9 +143,7 @@ export default function PreferencesPage() {
   const summaryRows = [
     { icon: "sparkles", label: t("prefs.summary.styles"), value: styleSummary },
     { icon: "users", label: t("prefs.summary.group"), value: t(`group.${preferences.group}`) },
-    { icon: "wallet", label: t("prefs.summary.budget"), value: t(`budget.${preferences.budget}`) },
     { icon: "compass", label: t("prefs.summary.pace"), value: t(`pace.label.${preferences.pace}`) },
-    { icon: "clock", label: t("prefs.summary.time"), value: t(`time.label.${preferences.timeOfDay}`) },
   ];
 
   return (

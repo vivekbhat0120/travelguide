@@ -355,7 +355,7 @@ export const en = {
   "time.evening": "Evening",
 
   "contact.title": "TREC — Digital Marketing",
-  "contact.subtitle": "Resort, hotel and homestay marketing from Sirsi, Karnataka.",
+  "contact.subtitle": "Resort, hotel and homestay SDRM from Sirsi, Karnataka.",
   "contact.eyebrow": "Let's work together",
   "contact.emailLabel": "Email",
   "contact.whatsappLabel": "WhatsApp",
@@ -721,7 +721,7 @@ export const kn = {
   "time.evening": "ಸಂಜೆ",
 
   "contact.title": "TREC — ಡಿಜಿಟಲ್ ಮಾರ್ಕೆಟಿಂಗ್",
-  "contact.subtitle": "ಕರ್ನಾಟಕದ ಸಿರ್ಸಿಯಿಂದ ರೆಸಾರ್ಟ್, ಹೋಟೆಲ್ ಮತ್ತು ಹೋಂಸ್ಟೇ ಮಾರ್ಕೆಟಿಂಗ್.",
+  "contact.subtitle": "ಕರ್ನಾಟಕದ ಸಿರ್ಸಿಯಿಂದ ರೆಸಾರ್ಟ್, ಹೋಟೆಲ್ ಮತ್ತು ಹೋಂಸ್ಟೇ SDRM.",
   "contact.eyebrow": "ಒಟ್ಟಾಗಿ ಕೆಲಸ ಮಾಡೋಣ",
   "contact.emailLabel": "ಇಮೇಲ್",
   "contact.whatsappLabel": "WhatsApp",
@@ -1087,7 +1087,7 @@ export const hi = {
   "time.evening": "शाम",
 
   "contact.title": "TREC — डिजिटल मार्केटिंग",
-  "contact.subtitle": "कर्नाटक के सिरसी से रिसॉर्ट, होटल और होमस्टे मार्केटिंग।",
+  "contact.subtitle": "कर्नाटक के सिरसी से रिसॉर्ट, होटल और होमस्टे SDRM।",
   "contact.eyebrow": "आइए मिलकर काम करें",
   "contact.emailLabel": "ईमेल",
   "contact.whatsappLabel": "WhatsApp",
