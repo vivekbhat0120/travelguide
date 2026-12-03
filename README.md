@@ -4,15 +4,16 @@
 
 **Project type:** Travel discovery, personalized trip planning, and resort management platform  
 **Initial platform:** Web application  
-**Backend:** Python + Django REST Framework  
-**Frontend:** React + Next.js + TypeScript  
-**Database:** PostgreSQL  
+**Backend:** Python + Django 5.2 + Django REST Framework  
+**Frontend:** React 19 + Vite + JavaScript (JSX)  
+**Styling:** SCSS (Sass) with a custom design system  
+**Database:** SQLite for local development; PostgreSQL for production  
 **Future expansion:** Android and iOS applications
 
 ## Current repository layout
 
-- `client/` — Next.js + React + TypeScript + Tailwind frontend. First interface implemented: QR scan → option selection → continue screen. See `client/README.md`.
-- `server/` — Django REST Framework foundation with the custom user model, roles, registration, and a health endpoint. See `server/README.md`.
+- `frontend/` — React 19 + Vite single-page app written in JavaScript/JSX, with a custom SCSS design system, three locales (English, Kannada, Hindi), and theme switching. Implements QR scanning, the resort guide, preferences, and the trip planner. See `frontend/README.md`.
+- `server/` — Django 5.2 + Django REST Framework foundation with an email-based custom user model, roles, registration, and a health endpoint. Uses SQLite locally and supports PostgreSQL through environment variables. See `server/README.md`.
 
 ---
 
@@ -50,25 +51,25 @@ The platform should:
 
 ---
 
-# 3. Recommended Technology Stack
+# 3. Technology Stack
 
-Use the following stack for the initial development.
+The stack below reflects the current implementation. Planned additions are marked as such.
 
-| Component         | Technology                                                                  |
-| ----------------- | --------------------------------------------------------------------------- |
-| Frontend          | React + Next.js                                                             |
-| Frontend language | TypeScript                                                                  |
-| Styling           | Tailwind CSS                                                                |
-| Backend           | Python + Django                                                             |
-| Backend APIs      | Django REST Framework                                                       |
-| Database          | PostgreSQL                                                                  |
-| Location database | PostGIS, when required                                                      |
-| Authentication    | Django authentication with secure session or token-based API authentication |
-| Maps              | Google Maps Platform or Mapbox                                              |
-| API documentation | OpenAPI / Swagger                                                           |
-| Version control   | Git + GitHub                                                                |
-| Testing           | Pytest or Django's testing framework                                        |
-| Deployment        | Cloud hosting with managed PostgreSQL                                       |
+| Component         | Technology                                                          |
+| ----------------- | ------------------------------------------------------------------- |
+| Frontend          | React 19 + Vite                                                     |
+| Frontend language | JavaScript (JSX)                                                    |
+| Styling           | SCSS (Sass) with custom design tokens and BEM-style classes         |
+| Backend           | Python + Django 5.2                                                 |
+| Backend APIs      | Django REST Framework                                               |
+| Database          | SQLite for local development; PostgreSQL for production             |
+| Location database | PostGIS on PostgreSQL, when required                                |
+| Authentication    | Django sessions + DRF Basic auth; token/JWT auth can be added later |
+| Maps              | Google Maps Platform or Mapbox (not integrated yet)                 |
+| API documentation | OpenAPI / Swagger (planned)                                         |
+| Version control   | Git + GitHub                                                        |
+| Testing           | Django test runner + Pytest (configured in `server/pytest.ini`)     |
+| Deployment        | Static frontend hosting + Python app host with managed PostgreSQL   |
 
 ### Technology guidelines
 
@@ -76,9 +77,13 @@ Use Django as the primary backend framework.
 
 Use Django REST Framework to create APIs for the website and future mobile applications.
 
-Use Next.js for the frontend because the platform needs destination pages, search functionality, interactive filters, and dashboards.
+Use React with Vite for the frontend. The current app is a single-page QR entry point, and Vite keeps the build simple and fast. Introduce server-side rendering or Next.js later only if public-page SEO or server-side rendering becomes a hard requirement.
 
-Use PostgreSQL as the primary database.
+Write frontend code in JavaScript/JSX and style it with SCSS. Keep the design tokens in `frontend/src/styles/_tokens.scss` rather than adding a utility CSS framework.
+
+Use SQLite for zero-setup local development and PostgreSQL for production. Read database settings from environment variables so both backends work without code changes.
+
+Do not add TypeScript, Tailwind, or another UI framework unless the project explicitly adopts it.
 
 Do not introduce additional frameworks or services unless they provide a clear benefit.
 
@@ -402,7 +407,7 @@ A custom admin interface can be introduced later if required.
 
 # 7. Database Design
 
-Use PostgreSQL.
+Use PostgreSQL in production and SQLite for local development. Keep models, queries, and migrations compatible with both.
 
 The following are the primary database entities.
 
@@ -533,26 +538,26 @@ Organize the Django project into separate applications.
 Suggested structure:
 
 ```text
-backend/
+server/
 ├── config/
 │   ├── settings.py
 │   ├── urls.py
 │   └── ...
 ├── apps/
-│   ├── accounts/
-│   ├── destinations/
-│   ├── categories/
-│   ├── resorts/
-│   ├── recommendations/
-│   ├── itineraries/
-│   ├── favorites/
-│   └── bookings/
-├── tests/
+│   ├── accounts/          # implemented: users, roles, registration, permissions
+│   ├── destinations/      # planned
+│   ├── categories/        # planned
+│   ├── resorts/           # planned
+│   ├── recommendations/   # planned
+│   ├── itineraries/       # planned
+│   ├── favorites/         # planned
+│   └── bookings/          # planned
 ├── manage.py
+├── pytest.ini
 └── requirements.txt
 ```
 
-Each application should contain its own models, serializers, views, URLs, permissions, and tests as appropriate.
+Each application should contain its own models, serializers, views, URLs, permissions, and tests as appropriate. Tests currently live beside each app, for example `server/apps/accounts/tests.py`.
 
 Keep business logic separate from API views.
 
@@ -573,28 +578,27 @@ Suggested structure:
 ```text
 frontend/
 ├── src/
-│   ├── app/
-│   │   ├── explore/
-│   │   ├── destinations/
-│   │   ├── resorts/
-│   │   ├── planner/
-│   │   ├── dashboard/
-│   │   └── admin/
-│   ├── components/
-│   ├── features/
-│   ├── services/
-│   ├── hooks/
-│   ├── types/
-│   └── utils/
+│   ├── components/    # Reusable UI pieces
+│   ├── pages/         # One component per route
+│   ├── hooks/         # History API routing and geolocation
+│   ├── data/          # Local resort, place, and preference catalogue
+│   ├── i18n/          # English, Kannada, and Hindi dictionaries
+│   ├── lib/           # Itinerary engine, formatting, storage, QR helpers
+│   ├── providers/     # App-wide settings such as locale and theme
+│   └── styles/        # SCSS design system
 ├── public/
+├── index.html
+├── vite.config.js
 └── package.json
 ```
 
+Routing uses the browser History API through `frontend/src/hooks/useRoute.jsx`; there is no Next.js app router. Keep route handling and page components small as the app grows.
+
 Use reusable components.
 
-Keep API communication in a dedicated service layer.
+Keep API communication in a dedicated service layer when the frontend is connected to the backend.
 
-Use TypeScript types for API responses and application data.
+Document API response and application data shapes with JSDoc comments and shared constants. Introduce TypeScript only if the project adopts a typed build step.
 
 Use a responsive design that works well on mobile phones, tablets, and desktop computers.
 
@@ -644,9 +648,9 @@ Build the platform in manageable phases.
 
 ## Phase 1 — Project Foundation
 
-- Set up the frontend.
+- Set up the Vite + React frontend.
 - Set up the Django backend.
-- Configure PostgreSQL.
+- Configure database settings (SQLite locally, PostgreSQL for production).
 - Establish frontend-backend communication.
 - Configure environment variables.
 - Create the initial database structure.
@@ -771,8 +775,9 @@ Follow these instructions.
 ## During development
 
 - Use Python and Django REST Framework for the backend.
-- Use Next.js, React, and TypeScript for the frontend.
-- Use PostgreSQL for the database.
+- Use React 19, Vite, and JavaScript/JSX for the frontend.
+- Use SCSS for styling and keep the existing design-system tokens.
+- Use SQLite locally and PostgreSQL for production, configured through environment variables.
 - Follow the project architecture described in this README.
 - Build reusable components.
 - Keep business logic separate from presentation.
@@ -865,8 +870,8 @@ If the project is empty, create the initial application structure.
 Implement Phase 1 only:
 
 - Set up the Django backend.
-- Set up the Next.js frontend.
-- Configure PostgreSQL.
+- Set up the Vite + React frontend.
+- Configure the database (SQLite locally, PostgreSQL for production).
 - Configure environment variables.
 - Implement the initial user model and roles.
 - Implement authentication.
@@ -966,9 +971,9 @@ Use Python and Django REST Framework to manage resort information and QR code ge
 
 Use the Python `qrcode` library to generate QR code images.
 
-Use Next.js to create the mobile-friendly resort travel guide page.
+Use React + Vite to create the mobile-friendly resort travel guide page.
 
-Store resort information and QR code metadata in PostgreSQL.
+Store resort information and QR code metadata in the configured relational database (SQLite locally, PostgreSQL in production).
 
 The QR code should contain a stable website URL, not the entire resort information.
 
