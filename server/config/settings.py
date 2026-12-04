@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.categories",
     "apps.destinations",
+    "apps.resorts",
 ]
 
 MIDDLEWARE = [
@@ -107,4 +108,5 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+PUBLIC_APP_BASE_URL = os.getenv("PUBLIC_APP_BASE_URL", "http://localhost:5173")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
