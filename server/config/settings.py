@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "corsheaders",
     "apps.accounts",
     "apps.categories",
@@ -24,6 +25,7 @@ INSTALLED_APPS = [
     "apps.resorts",
     "apps.recommendations",
     "apps.itineraries",
+    "apps.favorites",
 ]
 
 MIDDLEWARE = [
@@ -86,6 +88,13 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Travel Guide Platform API",
+    "DESCRIPTION": "REST API for QR-based resort guides, destination discovery, recommendations, and trip planning.",
+    "VERSION": "1.0.0",
 }
 
 CORS_ALLOWED_ORIGINS = [

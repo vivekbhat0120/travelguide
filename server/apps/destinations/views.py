@@ -1,9 +1,15 @@
 from django.db.models import Q
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAdmin
+from apps.categories.models import Category
+from apps.categories.serializers import CategorySerializer
+from apps.resorts.models import Resort
+from apps.resorts.serializers import PublicResortSerializer
 
 from .models import Destination
 from .serializers import DestinationSerializer
@@ -91,3 +97,63 @@ class DestinationDetailView(generics.RetrieveUpdateDestroyAPIView):
         if not _is_admin(self.request.user):
             queryset = queryset.filter(is_published=True)
         return queryset
+
+
+class GlobalSearchView(APIView):
+    """Unified search across categories, published destinations, and approved resorts."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        query = request.query_params.get("q", "").strip()
+        category = request.query_params.get("category", "").strip()
+        location = request.query_params.get("location", "").strip()
+
+        categories = Category.objects.filter(is_active=True)
+        destinations = Destination.objects.filter(is_published=True).prefetch_related(
+            "categories", "attractions", "images"
+        )
+        resorts = Resort.objects.filter(
+            approval_status=Resort.ApprovalStatus.APPROVED,
+            is_published=True,
+        ).prefetch_related("services", "images")
+
+        if query:
+            categories = categories.filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            )
+            destinations = destinations.filter(
+                Q(name__icontains=query)
+                | Q(description__icontains=query)
+                | Q(district__icontains=query)
+                | Q(state__icontains=query)
+                | Q(attractions__name__icontains=query)
+            ).distinct()
+            resorts = resorts.filter(
+                Q(name__icontains=query)
+                | Q(tagline__icontains=query)
+                | Q(location__icontains=query)
+                | Q(services__title__icontains=query)
+            ).distinct()
+
+        if category:
+            destinations = destinations.filter(
+                categories__slug=category, categories__is_active=True
+            )
+        if location:
+            destinations = destinations.filter(
+                Q(district__icontains=location)
+                | Q(state__icontains=location)
+                | Q(area_label__icontains=location)
+            )
+            resorts = resorts.filter(location__icontains=location)
+
+        return Response(
+            {
+                "query": query,
+                "categories": CategorySerializer(categories[:10], many=True).data,
+                "destinations": DestinationSerializer(destinations[:15], many=True).data,
+                "resorts": PublicResortSerializer(resorts[:15], many=True).data,
+            },
+            status=status.HTTP_200_OK,
+        )
