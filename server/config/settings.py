@@ -22,6 +22,8 @@ INSTALLED_APPS = [
     "apps.categories",
     "apps.destinations",
     "apps.resorts",
+    "apps.recommendations",
+    "apps.itineraries",
 ]
 
 MIDDLEWARE = [

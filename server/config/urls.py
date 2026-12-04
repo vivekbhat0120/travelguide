@@ -23,6 +23,8 @@ urlpatterns = [
                 path("", include("apps.categories.urls")),
                 path("", include("apps.destinations.urls")),
                 path("", include("apps.resorts.urls")),
+                path("", include("apps.recommendations.urls")),
+                path("", include("apps.itineraries.urls")),
             ]
         ),
     ),
