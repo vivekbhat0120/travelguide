@@ -1,3 +1,8 @@
 from django.urls import path
 
-urlpatterns = []
+from .views import CategoryDetailView, CategoryListCreateView
+
+urlpatterns = [
+    path("categories/", CategoryListCreateView.as_view(), name="category-list"),
+    path("categories/<slug:slug>/", CategoryDetailView.as_view(), name="category-detail"),
+]
