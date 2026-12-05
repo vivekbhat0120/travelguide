@@ -17,8 +17,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     "corsheaders",
     "apps.accounts",
+    "apps.categories",
+    "apps.destinations",
+    "apps.resorts",
+    "apps.recommendations",
+    "apps.itineraries",
+    "apps.favorites",
 ]
 
 MIDDLEWARE = [
@@ -81,11 +88,29 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Travel Guide Platform API",
+    "DESCRIPTION": "REST API for QR-based resort guides, destination discovery, recommendations, and trip planning.",
+    "VERSION": "1.0.0",
 }
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+    ).split(",")
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+    ).split(",")
 ]
 
 LANGUAGE_CODE = "en-us"
@@ -94,4 +119,5 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+PUBLIC_APP_BASE_URL = os.getenv("PUBLIC_APP_BASE_URL", "http://localhost:5173")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
