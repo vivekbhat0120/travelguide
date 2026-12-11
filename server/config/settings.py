@@ -34,13 +34,23 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     "rest_framework",
+    "drf_spectacular",
     "corsheaders",
 
     # Existing application
     "apps.accounts",
+ map-suf
 
     # Our Google Maps application
     "apps.maps.apps.MapsConfig",
+
+    "apps.categories",
+    "apps.destinations",
+    "apps.resorts",
+    "apps.recommendations",
+    "apps.itineraries",
+    "apps.favorites",
+main
 ]
 
 # ==========================================
@@ -139,6 +149,13 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Travel Guide Platform API",
+    "DESCRIPTION": "REST API for QR-based resort guides, destination discovery, recommendations, and trip planning.",
+    "VERSION": "1.0.0",
 }
 
 # ==========================================

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import User
+from .models import TravelerProfile, User
 
 
 @admin.register(User)
@@ -25,3 +25,10 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+
+@admin.register(TravelerProfile)
+class TravelerProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "travel_group", "budget", "pace", "preferred_duration", "updated_at")
+    list_filter = ("travel_group", "budget", "pace")
+    search_fields = ("user__email", "user__name", "starting_location")
