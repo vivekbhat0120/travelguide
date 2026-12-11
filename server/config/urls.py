@@ -20,6 +20,7 @@ urlpatterns = [
             [
                 path("health/", HealthView.as_view(), name="health"),
                 path("", include("apps.accounts.urls")),
+                path("maps/", include("apps.maps.urls")),
             ]
         ),
     ),

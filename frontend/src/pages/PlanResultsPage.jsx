@@ -1,250 +1,456 @@
-import { useState } from "react";
-import Button from "../components/Button";
-import Icon from "../components/Icon";
-import { PLACES, getStyleLabel, localizePlace } from "../data/places";
-import { navigate } from "../hooks/useRoute";
-import { useAppSettings } from "../providers/AppSettingsProvider";
-import {
-  buildDirectionsUrl,
-  displayStartLabel,
-  formatDistance,
-  formatDurationLabel,
-  formatMinutes,
-} from "../lib/format";
-import { isPlanValid, recalculateItinerary } from "../lib/itinerary";
-import { readStoredValue } from "../lib/storage";
 
-function planToText(plan, t) {
-  const lines = [
-    `${t("results.duration")}: ${formatDurationLabel(plan.duration, t)}`,
-    `${t("results.start")}: ${displayStartLabel(plan.startPoint, t)}`,
-    "",
-    ...plan.stops.map((stop, index) => {
-      const localStop = localizePlace(stop, t);
-      return `${index + 1}. ${localStop.name} (${localStop.area}) — ${formatMinutes(localStop.visitMinutes, t)}, ${formatDistance(localStop.distanceKm)}`;
-    }),
-    "",
-    `${t("results.travel")}: ${formatMinutes(plan.totalTravelMinutes, t)} · ${t("results.distance")}: ${formatDistance(plan.totalDistanceKm)}`,
-  ];
-  return lines.join("\n");
-}
+import { useEffect, useState } from "react";
+import TravelMap from "../components/maps/TravelMap";
+import {
+  fetchDestinations,
+  generateCircularRoute,
+} from "../services/maps";
+import {
+  getCurrentLocation,
+  reverseGeocode,
+} from "../services/location";
 
 export default function PlanResultsPage() {
-  const { dictionary, t } = useAppSettings();
-  const [plan, setPlan] = useState(() => {
-    const stored = readStoredValue("plan");
-    return isPlanValid(stored) ? stored : null;
-  });
-  const [copied, setCopied] = useState(false);
+  const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [selectedPlaces, setSelectedPlaces] = useState([]);
+  const [startLocation, setStartLocation] = useState(null);
 
-  if (!plan) {
-    return (
-      <div className="page not-found-page container">
-        <span className="not-found-page__code">{t("results.empty.code")}</span>
-        <h1 className="not-found-page__title">{t("results.empty.title")}</h1>
-        <p className="not-found-page__description">{t("results.empty.desc")}</p>
-        <Button href="/planner" icon="route">
-          {t("results.empty.cta")}
-        </Button>
-      </div>
-    );
-  }
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [locationLoading, setLocationLoading] = useState(true);
+  const [locationError, setLocationError] = useState("");
+  const [pickStartMode, setPickStartMode] = useState(false);
 
-  const stops = plan.stops.map((stop) => localizePlace(stop, t));
-  const usedIds = new Set(stops.map((stop) => stop.id));
-  const suggestions = PLACES.filter((place) => !usedIds.has(place.id)).slice(0, 3);
+  const [routeData, setRouteData] = useState(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeError, setRouteError] = useState("");
 
-  const removeStop = (stopId) => {
-    setPlan((current) =>
-      recalculateItinerary({
-        ...current,
-        stops: current.stops.filter((stop) => stop.id !== stopId),
+  const detectLocation = () => {
+    setLocationLoading(true);
+    setLocationError("");
+
+    getCurrentLocation()
+      .then((location) => {
+        setStartLocation({ ...location, isManual: false });
+        setRouteData(null);
       })
+      .catch((err) => {
+        setLocationError(err.message);
+      })
+      .finally(() => {
+        setLocationLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    fetchDestinations()
+      .then((places) => {
+        setNearbyPlaces(places);
+      })
+      .catch((err) => {
+        setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    detectLocation();
+  }, []);
+
+  const handleManualStartLocation = async (latitude, longitude) => {
+    setPickStartMode(false);
+    setLocationError("");
+    setRouteData(null);
+    setRouteError("");
+    setStartLocation({
+      latitude,
+      longitude,
+      accuracy: null,
+      isManual: true,
+      placeName: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+    });
+
+    const placeName = await reverseGeocode(latitude, longitude);
+    setStartLocation((current) =>
+      current &&
+      current.latitude === latitude &&
+      current.longitude === longitude
+        ? { ...current, placeName }
+        : current
     );
   };
 
-  const addSuggestion = (place) => {
-    setPlan((current) => recalculateItinerary({ ...current, stops: [...current.stops, place] }));
+  const togglePlace = (place) => {
+    setSelectedPlaces((current) => {
+      const alreadySelected = current.some(
+        (item) => item.id === place.id
+      );
+
+      if (alreadySelected) {
+        return current.filter(
+          (item) => item.id !== place.id
+        );
+      }
+
+      return [...current, place];
+    });
+
+    setRouteData(null);
+    setRouteError("");
   };
 
-  const copyPlan = async () => {
-    try {
-      await navigator.clipboard.writeText(planToText(plan, t));
-      setCopied(true);
-    } catch {
-      setCopied(false);
+  const isSelected = (placeId) =>
+    selectedPlaces.some(
+      (place) => place.id === placeId
+    );
+
+  const handleGenerateRoute = async () => {
+    if (!startLocation) {
+      setRouteError(
+        "Your current location is not available."
+      );
+      return;
     }
-  };
 
-  const downloadPlan = () => {
-    const blob = new Blob([planToText(plan, t)], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "travel-guide-day-plan.txt";
-    link.click();
-    URL.revokeObjectURL(url);
+    if (selectedPlaces.length === 0) {
+      setRouteError(
+        "Please select at least one destination."
+      );
+      return;
+    }
+
+    setRouteLoading(true);
+    setRouteError("");
+    setRouteData(null);
+
+    try {
+      const result = await generateCircularRoute(
+        startLocation,
+        selectedPlaces
+      );
+      console.log("Complete route response:", result);
+      console.log("Route geometry:", result.geometry);
+      console.log("Route coordinates:", result.geometry?.coordinates);
+
+
+      setRouteData(result);
+    } catch (err) {
+      setRouteError(err.message);
+    } finally {
+      setRouteLoading(false);
+    }
   };
 
   return (
     <div className="page results-page container">
+
       <div className="page__header">
-        <span className="page__eyebrow">
-          <Icon name="checkCircle" size={16} /> {t("results.eyebrow")}
-        </span>
-        <h1 className="page__title">{t("results.title")}</h1>
-        <p className="page__intro">{t("results.intro")}</p>
+        <h1 className="page__title">
+          Explore Destinations
+        </h1>
+
+        <p className="page__intro">
+          Discover nearby places and select the
+          destinations you want to visit.
+        </p>
       </div>
 
-      <div className="results-page__summary">
-        <div className="stat-card">
-          <div className="stat-card__value">{stops.length}</div>
-          <div className="stat-card__label">{t("results.stops")}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card__value">{formatMinutes(plan.totalTravelMinutes, t)}</div>
-          <div className="stat-card__label">{t("results.travel")}</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-card__value">{formatDistance(plan.totalDistanceKm)}</div>
-          <div className="stat-card__label">{t("results.distance")}</div>
-        </div>
-      </div>
+      {loading && <p>Loading destinations...</p>}
 
-      <div className="results-page__actions">
-        <Button
-          variant="secondary"
-          icon="mapPin"
-          href={buildDirectionsUrl(
-            displayStartLabel(plan.startPoint, t),
-            stops[0]?.mapQuery ?? displayStartLabel(plan.startPoint, t)
-          )}
-        >
-          {t("results.directionsFirst")}
-        </Button>
-        <Button variant="secondary" icon="copy" onClick={copyPlan}>
-          {copied ? t("results.copied") : t("results.copy")}
-        </Button>
-        <Button variant="ghost" icon="download" onClick={downloadPlan}>
-          {t("results.download")}
-        </Button>
-        <Button variant="ghost" icon="refresh" onClick={() => navigate("/planner")}>
-          {t("results.startOver")}
-        </Button>
-      </div>
+      {error && (
+        <p style={{ color: "red" }}>
+          Could not load destinations: {error}
+        </p>
+      )}
 
-      <div className="results-page__layout">
-        <section className="timeline" aria-label={t("results.stops")}>
-          {stops.map((stop, index) => (
-            <div className="timeline__item" key={stop.id}>
-              <div className="timeline__marker" aria-hidden="true">
-                <span className="timeline__number">{index + 1}</span>
-                {index < stops.length - 1 && <span className="timeline__line" />}
-              </div>
+      {locationLoading && (
+        <p>Detecting your accurate location...</p>
+      )}
 
-              <div className="timeline__body">
-                <article className="timeline__card">
-                  <div className="timeline__top">
-                    <h2 className="timeline__title">{stop.name}</h2>
-                    <span className="badge badge--accent">
-                      {getStyleLabel(stop.styles[0], dictionary)}
-                    </span>
-                  </div>
-                  <p className="timeline__description">{stop.description}</p>
-                  <div className="timeline__meta">
-                    <span className="timeline__meta-item">
-                      <Icon name="clock" size={15} /> {formatMinutes(stop.visitMinutes, t)}
-                    </span>
-                    <span className="timeline__meta-item">
-                      <Icon name="route" size={15} /> {formatMinutes(stop.travelMinutes, t)}{" "}
-                      {t("results.travelSuffix")}
-                    </span>
-                    <span className="timeline__meta-item">
-                      <Icon name="mapPin" size={15} /> {formatDistance(stop.distanceKm)}
-                    </span>
-                    <span className="timeline__meta-item">
-                      <Icon name="sun" size={15} /> {stop.bestTime}
-                    </span>
-                  </div>
-                  <div className="info-card__actions">
-                    <Button
-                      variant="quiet"
-                      size="small"
-                      icon="mapPin"
-                      href={buildDirectionsUrl(displayStartLabel(plan.startPoint, t), stop.mapQuery)}
-                    >
-                      {t("results.directions")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="small"
-                      icon="close"
-                      onClick={() => removeStop(stop.id)}
-                    >
-                      {t("results.remove")}
-                    </Button>
-                  </div>
-                </article>
+      {locationError && (
+        <p style={{ color: "red" }}>
+          Location unavailable: {locationError}.
+          Allow location access or pick your start point on the map.
+        </p>
+      )}
 
-                {index < stops.length - 1 && (
-                  <p className="timeline__leg">
-                    <Icon name="arrowRight" size={14} />
-                    {t("results.next", {
-                      name: stops[index + 1].name,
-                      time: formatMinutes(stops[index + 1].travelMinutes, t),
-                    })}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </section>
+      {startLocation && (
+        <div style={{ marginBottom: "16px" }}>
+          <p style={{ margin: "0 0 8px" }}>
+            <strong>
+              {startLocation.isManual
+                ? "Custom Starting Location"
+                : "Starting Location Detected"}
+            </strong>
+            <br />
+            {startLocation.placeName}
+            {typeof startLocation.accuracy === "number" && (
+              <span> (accuracy ~{startLocation.accuracy} m)</span>
+            )}
+          </p>
 
-        <aside className="results-page__aside">
-          <h2 className="summary-panel__title">{t("results.details")}</h2>
-          <div className="list-row">
-            <span className="list-row__label">{t("results.duration")}</span>
-            <span className="list-row__value">{formatDurationLabel(plan.duration, t)}</span>
+          {typeof startLocation.accuracy === "number" &&
+            startLocation.accuracy > 200 && (
+              <p style={{ margin: "0 0 8px", fontSize: "13px", color: "#8a6d3b" }}>
+                Browser location is approximate (typical on desktop/Wi-Fi). Drag the blue pin or click &ldquo;Pick Start on Map&rdquo; to set your exact spot.
+              </p>
+            )}
+
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={detectLocation}
+              disabled={locationLoading}
+              style={{ padding: "6px 12px", cursor: "pointer" }}
+            >
+              {locationLoading ? "Detecting..." : "Retry GPS"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPickStartMode((active) => !active)}
+              style={{
+                padding: "6px 12px",
+                cursor: "pointer",
+                background: pickStartMode ? "#1677ff" : undefined,
+                color: pickStartMode ? "#ffffff" : undefined,
+              }}
+            >
+              {pickStartMode ? "Click on map to set start..." : "Pick Start on Map"}
+            </button>
           </div>
-          <div className="list-row">
-            <span className="list-row__label">{t("results.start")}</span>
-            <span className="list-row__value">{displayStartLabel(plan.startPoint, t)}</span>
-          </div>
-          <div className="list-row">
-            <span className="list-row__label">{t("results.visit")}</span>
-            <span className="list-row__value">{formatMinutes(plan.totalVisitMinutes, t)}</span>
-          </div>
+        </div>
+      )}
 
-          <h3 className="summary-panel__title" style={{ marginTop: "1rem" }}>
-            {t("results.nearby")}
-          </h3>
-          {suggestions.map((place) => (
-            <div className="list-row" key={place.id}>
-              <span className="list-row__label">
-                {localizePlace(place, t).name}
-              </span>
-              <Button
-                variant="ghost"
-                size="small"
-                icon="arrowRight"
-                onClick={() => addSuggestion(place)}
-              >
-                {t("results.add")}
-              </Button>
-            </div>
-          ))}
-
-          <Button
-            variant="secondary"
-            size="small"
-            icon="sliders"
-            href="/preferences"
-            style={{ marginTop: "1rem" }}
+      {!startLocation && !locationLoading && (
+        <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+          <button
+            type="button"
+            onClick={detectLocation}
+            style={{ padding: "6px 12px", cursor: "pointer" }}
           >
-            {t("results.changePrefs")}
-          </Button>
-        </aside>
-      </div>
+            Retry GPS
+          </button>
+          <button
+            type="button"
+            onClick={() => setPickStartMode((active) => !active)}
+            style={{
+              padding: "6px 12px",
+              cursor: "pointer",
+              background: pickStartMode ? "#1677ff" : undefined,
+              color: pickStartMode ? "#ffffff" : undefined,
+            }}
+          >
+            {pickStartMode ? "Click on map to set start..." : "Pick Start on Map"}
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && (
+        <>
+
+          <h2>
+            Explore Destinations ({nearbyPlaces.length})
+          </h2>
+
+          {/* Map and Route Information */}
+          <div
+            style={{
+              position: "relative",
+              marginBottom: "24px",
+            }}
+          >
+            <TravelMap
+              nearbyPlaces={nearbyPlaces}
+              stops={selectedPlaces}
+              onSelectPlace={togglePlace}
+              startLocation={startLocation}
+              onChangeStartLocation={handleManualStartLocation}
+              pickStartMode={pickStartMode}
+              routeGeometry={routeData?.geometry}
+            />
+
+            {/* Route Information Card */}
+            {routeData && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "15px",
+                  right: "15px",
+                  zIndex: 1000,
+                  background: "#ffffff",
+                  color: "#222222",
+                  padding: "18px",
+                  borderRadius: "12px",
+                  boxShadow:
+                    "0 4px 15px rgba(0,0,0,0.25)",
+                  minWidth: "190px",
+                  maxWidth: "230px",
+                }}
+              >
+                <h3
+                  style={{
+                    margin: "0 0 14px",
+                    color: "#222222",
+                    fontSize: "17px",
+                  }}
+                >
+                  Circular Route
+                </h3>
+
+                <p
+                  style={{
+                    margin: "0 0 4px",
+                    color: "#666666",
+                    fontSize: "13px",
+                  }}
+                >
+                  Total Distance
+                </p>
+
+                <h2
+                  style={{
+                    margin: "0 0 14px",
+                    color: "#1677ff",
+                    fontSize: "27px",
+                  }}
+                >
+                  {routeData.distance_km} km
+                </h2>
+
+                <p
+                  style={{
+                    margin: "0 0 4px",
+                    color: "#666666",
+                    fontSize: "13px",
+                  }}
+                >
+                  Estimated Duration
+                </p>
+
+                <h2
+                  style={{
+                    margin: 0,
+                    color: "#222222",
+                    fontSize: "24px",
+                  }}
+                >
+                  {routeData.duration_minutes} min
+                </h2>
+
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "#666666",
+                    margin: "12px 0 0",
+                    lineHeight: "1.5",
+                  }}
+                >
+                  Starts and ends at your
+                  current location.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Available Destinations */}
+          <h2>Available Places</h2>
+
+          {nearbyPlaces.map((place) => (
+            <div
+              key={place.id}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "12px",
+                padding: "12px",
+                marginBottom: "10px",
+                border: "1px solid #ddd",
+                borderRadius: "8px",
+              }}
+            >
+              <div>
+                <strong>{place.name}</strong>
+
+                <p style={{ margin: "4px 0 0" }}>
+                  {place.category || "Destination"}
+                </p>
+              </div>
+
+              <button
+                onClick={() => togglePlace(place)}
+                style={{
+                  padding: "8px 14px",
+                  cursor: "pointer",
+                }}
+              >
+                {isSelected(place.id)
+                  ? "Remove"
+                  : "Select"}
+              </button>
+            </div>
+          ))}
+
+          {/* Selected Destinations */}
+          <h2>
+            Selected Destinations (
+            {selectedPlaces.length})
+          </h2>
+
+          {selectedPlaces.length === 0 ? (
+            <p>
+              Select places from the map or list above.
+            </p>
+          ) : (
+            <ol>
+              {selectedPlaces.map((place) => (
+                <li key={place.id}>
+                  {place.name}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {/* Generate Route Button */}
+          <button
+            onClick={handleGenerateRoute}
+            disabled={
+              !startLocation ||
+              selectedPlaces.length === 0 ||
+              routeLoading
+            }
+            style={{
+              padding: "12px 20px",
+              marginTop: "16px",
+              cursor: "pointer",
+              opacity:
+                !startLocation ||
+                selectedPlaces.length === 0 ||
+                routeLoading
+                  ? 0.6
+                  : 1,
+            }}
+          >
+            {routeLoading
+              ? "Generating route..."
+              : "Generate Circular Route"}
+          </button>
+
+          {routeError && (
+            <p
+              style={{
+                color: "red",
+                marginTop: "12px",
+              }}
+            >
+              {routeError}
+            </p>
+          )}
+
+        </>
+      )}
+
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 @use "tokens" as *;
 @use "mixins" as *;
 
@@ -1108,6 +1109,12 @@
 // -----------------------------------------------------------------------------
 
 .results-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+
   &__summary {
     display: flex;
     flex-wrap: wrap;
@@ -1124,8 +1131,10 @@
 
   &__layout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: $space-10;
     align-items: start;
+    min-width: 0;
 
     @include from($breakpoint-lg) {
       grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
@@ -1138,6 +1147,13 @@
     display: flex;
     flex-direction: column;
     gap: $space-3;
+  }
+
+  .leaflet-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: $radius-md;
   }
 }
 
