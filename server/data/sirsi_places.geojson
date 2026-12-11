@@ -1,0 +1,525 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-07T11:03:21Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/246997826",
+      "properties": {
+        "@id": "way/246997826",
+        "amenity": "place_of_worship",
+        "name": "Paramananda Mutt",
+        "name:kn": "ಪರಮಾನಂದ ಮಠ",
+        "religion": "hindu",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7383367,
+          14.6353115
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/544898483",
+      "properties": {
+        "@id": "way/544898483",
+        "addr:street": "Ratha Beedi, Bakkala",
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "Sathyanatheshwara Temple",
+        "name:kn": "ಸತ್ಯನಾಥೇಶ್ವರ ದೇವಸ್ಥಾನ",
+        "opening_hours": "Mo-Su 09:00-21:00",
+        "religion": "hindu",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7442744,
+          14.7150311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/544908898",
+      "properties": {
+        "@id": "way/544908898",
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "Maruthi Temple",
+        "name:kn": "ಮಾರುತಿ ದೇವಸ್ಥಾನ",
+        "religion": "hindu",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7603398,
+          14.556292
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/608535107",
+      "properties": {
+        "@id": "way/608535107",
+        "addr:city": "Sirsi",
+        "addr:postcode": "581401",
+        "amenity": "place_of_worship",
+        "name": "Sirsi Marikamba Gadduge",
+        "name:en": "Shirasi Marikamba Gadduge",
+        "name:kn": "ಶಿರಸಿ ಮಾರಿಕಾಂಬಾ ಗದ್ದುಗೆ",
+        "note": "Location for the Sirsi Fair",
+        "religion": "hindu",
+        "website": "http://marikambatemple.com",
+        "wikidata": "Q117107285",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8347644,
+          14.6149548
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1270893615",
+      "properties": {
+        "@id": "way/1270893615",
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "name": "Ganpati Temple",
+        "name:mr": "गणपती देऊळ",
+        "religion": "hindu",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8215245,
+          14.6044366
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1721705551",
+      "properties": {
+        "@id": "node/1721705551",
+        "alt_name": "Sahastralinga",
+        "amenity": "place_of_worship",
+        "name": "Sahasra Linga",
+        "name:kn": "ಸಹಸ್ರಲಿಂಗ",
+        "name:mr": "सहस्त्रलिंग",
+        "wikipedia": "en:Sahasralinga"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8068413,
+          14.7201887
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2278082453",
+      "properties": {
+        "@id": "node/2278082453",
+        "amenity": "place_of_worship",
+        "denomination": "Siddivinayaka Temple, Goli",
+        "name": "Siddivinayaka Temple, Goli",
+        "name:kn": "ಸಿದ್ದಿವಿನಾಯಕ ದೇವಸ್ಥಾನ ಗೋಳಿ",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7823291,
+          14.554272
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2710478700",
+      "properties": {
+        "@id": "node/2710478700",
+        "addr:city": "Sirsi",
+        "addr:postcode": "581402",
+        "addr:street": "Sirsi Banavasi Road",
+        "amenity": "place_of_worship",
+        "check_date": "2024-05-02",
+        "name": "Sirsi Marikamba Temple",
+        "name:en": "Sirsi Marikamba Temple",
+        "name:hi": "सिर्सि मारिकांबा देवस्थान",
+        "name:kn": "ಶಿರಸಿ ಮಾರಿಕಾಂಬಾ ದೇವಸ್ಥಾನ",
+        "name:mr": "सिरसी मारिकांबा देवस्थान",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8395315,
+          14.612194
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3571339193",
+      "properties": {
+        "@id": "node/3571339193",
+        "amenity": "place_of_worship",
+        "name": "Shigehalli Mutt",
+        "name:kn": "ಶೀಗೇಹಳ್ಳಿ ಮಠ",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7384122,
+          14.6351897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3571342993",
+      "properties": {
+        "@id": "node/3571342993",
+        "amenity": "place_of_worship",
+        "denomination": "saiva",
+        "name": "Kadabal Temple",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7287241,
+          14.6415815
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3732528525",
+      "properties": {
+        "@id": "node/3732528525",
+        "name": "Udupi Hotel",
+        "tourism": "hotel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8346675,
+          14.6159018
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3732681010",
+      "properties": {
+        "@id": "node/3732681010",
+        "name": "Pavitra",
+        "name:kn": "ಪಾವಿತ್ರ",
+        "tourism": "hotel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.838202,
+          14.6235918
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3732681011",
+      "properties": {
+        "@id": "node/3732681011",
+        "name": "Samrat",
+        "name:kn": "ಸಾಮ್ರಾಟ್",
+        "tourism": "hotel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8378211,
+          14.6234206
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4616088871",
+      "properties": {
+        "@id": "node/4616088871",
+        "amenity": "place_of_worship",
+        "denomination": "hindu",
+        "name": "Devatemane",
+        "name:kn": "ದೇವತೆಮನೆ",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7336443,
+          14.660255
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5646147190",
+      "properties": {
+        "@id": "node/5646147190",
+        "addr:city": "Sirsi",
+        "addr:postcode": "581304",
+        "addr:street": "Mundigesara Road",
+        "amenity": "place_of_worship",
+        "name": "Shri Siddivinayaka Temple",
+        "name:kn": "ಸಿದ್ದಿವಿನಾಯಕ ದೇವಸ್ಥಾನ",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8175211,
+          14.5911697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5649576876",
+      "properties": {
+        "@id": "node/5649576876",
+        "addr:city": "sirsi",
+        "addr:postcode": "581403",
+        "addr:street": "Kalkuni Temple Road",
+        "amenity": "place_of_worship",
+        "name": "Shri Someshwara Temple",
+        "name:kn": "ಸೋಮೇಶ್ವರ ದೇವಸ್ಥಾನ",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8356398,
+          14.5961932
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6119747208",
+      "properties": {
+        "@id": "node/6119747208",
+        "historic": "castle",
+        "name": "Sonda fort",
+        "name:kn": "ಸೋಂದಾ ಕೋಟೆ"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8128229,
+          14.7378231
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8188054188",
+      "properties": {
+        "@id": "node/8188054188",
+        "addr:full": "Devikere, Sirsi, Karnataka",
+        "addr:state": "karnataka",
+        "amenity": "restaurant",
+        "name": "Meenaxi Bhavan Restaurant"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8322344,
+          14.6177765
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8188054200",
+      "properties": {
+        "@id": "node/8188054200",
+        "addr:full": "Sirsi - Hubli - Belgaum Rd, Sirsi, Karnataka",
+        "addr:state": "karnataka",
+        "amenity": "restaurant",
+        "name": "Kamat Hotel - Fish"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8365693,
+          14.6139315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8196825874",
+      "properties": {
+        "@id": "node/8196825874",
+        "addr:full": "Nataraja Rd, Sirsi, Karnataka",
+        "addr:state": "karnataka",
+        "name": "Hotel President",
+        "tourism": "hotel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8336057,
+          14.6176441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8972275059",
+      "properties": {
+        "@id": "node/8972275059",
+        "amenity": "place_of_worship",
+        "name": "Subhramanya Temple",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8224681,
+          14.6062579
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8972411448",
+      "properties": {
+        "@id": "node/8972411448",
+        "ele": "683",
+        "name": "Kailasa Gudda",
+        "name:kn": "ಕೈಲಾಸ ಗುಡ್ಡ",
+        "natural": "peak"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8324083,
+          14.6781489
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11757275369",
+      "properties": {
+        "@id": "node/11757275369",
+        "addr:city": "Sonda",
+        "addr:district": "Uttara Kannada",
+        "addr:street": "Sonda Road",
+        "amenity": "place_of_worship",
+        "name": "Sode Sri Vadiraja Matha (Sonda)",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7785561,
+          14.7344542
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11865297786",
+      "properties": {
+        "@id": "node/11865297786",
+        "amenity": "restaurant",
+        "check_date": "2024-04-29",
+        "name": "Donnie Biryani House",
+        "name:en": "Donnie Biryani House",
+        "name:mr": "डोन्नी बिर्याणी हाऊस"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.840773,
+          14.6252951
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11867938528",
+      "properties": {
+        "@id": "node/11867938528",
+        "amenity": "restaurant",
+        "check_date": "2024-04-30",
+        "name": "Hotel Krishna",
+        "name:en": "Hotel Krishna",
+        "name:mr": "हॉटेल कृष्णा"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8212562,
+          14.6042108
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11868048200",
+      "properties": {
+        "@id": "node/11868048200",
+        "amenity": "place_of_worship",
+        "name": "Chaudamma Devi",
+        "name:mr": "चौडंम्मा देवी",
+        "religion": "hindu"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8208942,
+          14.6043833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11874226457",
+      "properties": {
+        "@id": "node/11874226457",
+        "amenity": "restaurant",
+        "check_date": "2024-05-02",
+        "name": "Alekha",
+        "name:mr": "आलेख"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.8291353,
+          14.6086974
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { DEFAULT_START_POINT, PLACES } from "../data/places";
 import { readStoredValue, writeStoredValue } from "../lib/storage";
+import { getCurrentLocation } from "../services/location";
 
 function storedPoint() {
   const value = readStoredValue("location");
@@ -25,23 +26,21 @@ export function useGeolocation() {
     setStatus("loading");
     setError("");
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
+    getCurrentLocation()
+      .then((location) => {
         const nextPoint = {
-          label: "Your current location",
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
+          label: location.placeName || "Your current location",
+          lat: location.latitude,
+          lng: location.longitude,
         };
         setPoint(nextPoint);
         setStatus("ready");
         writeStoredValue("location", nextPoint);
-      },
-      () => {
+      })
+      .catch(() => {
         setStatus("error");
         setError("denied");
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-    );
+      });
   }, []);
 
   const setManualPoint = useCallback((label) => {
